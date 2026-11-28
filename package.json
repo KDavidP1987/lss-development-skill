@@ -5,12 +5,5 @@
   "description": "LSS Development — measures where Claude Code's time and tokens go in a project, what each check and review costs and catches, and how often pushed work comes back, from local transcripts and git; advice only as measured experiments.",
   "author": "SkillEra IO, LLC (https://skillera.io)",
   "type": "module",
-  "scripts": {
-    "validate": "node scripts/validate-skills.mjs",
-    "test": "node scripts/validate-skills.mjs"
-  },
-  "engines": {
-    "node": ">=20"
-  },
   "license": "MIT"
 }

@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: 22
       # Checker 1: our own script (hand-rolled frontmatter parser; enforces name == folder, placeholders, secrets).
-      - run: npm run validate
+      - run: node scripts/validate-skills.mjs
       # Checker 2: Anthropic's parser. Target is `skills`, not `.` — `.` validates only marketplace.json.
       # --strict turns "passed with warnings" (exit 0 on a missing description) into exit 1.
       - run: npx -y @anthropic-ai/claude-code plugin validate --strict skills

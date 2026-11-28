@@ -1,0 +1,20 @@
+{
+  "name": "lss-development-skill",
+  "owner": {
+    "name": "SkillEra IO, LLC",
+    "url": "https://skillera.io"
+  },
+  "metadata": {
+    "description": "LSS Development — measures where Claude Code's time and tokens go in a project, what each check and review costs and catches, and how often pushed work comes back, from local transcripts and git; advice only as measured experiments. Published by SkillEra (skillera.io).",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "lss-development",
+      "source": "./",
+      "description": "LSS Development — measures where Claude Code's time and tokens go in a project, what each check and review costs and catches, and how often pushed work comes back, from local transcripts and git; advice only as measured experiments.",
+      "version": "0.1.0",
+      "category": "productivity"
+    }
+  ]
+}

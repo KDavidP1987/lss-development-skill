@@ -1,0 +1,61 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Checker 1: our own script (hand-rolled frontmatter parser; enforces name == folder, placeholders, secrets).
+      - run: npm run validate
+      # Checker 2: Anthropic's parser. Target is `skills`, not `.` — `.` validates only marketplace.json.
+      # --strict turns "passed with warnings" (exit 0 on a missing description) into exit 1.
+      - run: npx -y @anthropic-ai/claude-code plugin validate --strict skills
+      # Manifest check (plugin.json / marketplace.json). Since Claude Code 2.1.289 (2026-10-04) --strict also
+      # fails on "root: CLAUDE.md at the plugin root is not loaded as project context": the marketplace source
+      # "./" makes this lab's root the plugin root, and that CLAUDE.md is the lab's own instructions, not plugin
+      # context. Only that one warning is allowed; any other warning or any error still fails (north-star A1).
+      - shell: bash
+        run: |
+          set -eo pipefail
+          if out=$(npx -y @anthropic-ai/claude-code plugin validate --strict . 2>&1); then echo "$out"; exit 0; fi
+          echo "$out"
+          # Each finding is one "❯" line, and the output has a section per manifest, so count lines, not sections.
+          # Lines under "Advice (does not change the verdict)" are not findings (the validator added them 2026-10).
+          # Neither is the "Plugin directory checks" section (added by 2.1.309, 2026-10): the validator closes it with
+          # "These plugin directory checks do not change the result below."
+          # Nor is the "Provides:" inventory (one "❯ skills: <plugin>:<skill>" line per skill, added by 2.1.327,
+          # 2026-11): it runs to the next unindented line, which is kept.
+          findings=$(sed -e '/Advice (does not change the verdict)/,$d' -e '/^Plugin directory checks for /,/plugin directory checks do not change the result/d' -e '/^Provides:/,/^[^[:space:]]/{/^Provides:/d;/^[^[:space:]]/!d;}' <<<"$out" | grep -c '❯' || true)
+          known=$(grep -c '❯ root: CLAUDE.md at the plugin root is not loaded as project context' <<<"$out" || true)
+          if [ "$findings" -eq 1 ] && [ "$known" -eq 1 ] && ! grep -Eq 'Found [0-9]+ errors?' <<<"$out"; then
+            echo "manifest ok: the only warning is the known CLAUDE.md-at-plugin-root one"; exit 0
+          fi
+          echo "manifest check failed beyond the known CLAUDE.md warning"; exit 1
+      # Version agreement. Bare on purpose: plugin.json is the source of truth for the
+      # plugin version and each SKILL.md for its own, so there is no number to write
+      # here that could itself go stale.
+      - run: node scripts/validate-skills.mjs --check-versions
+      # Does that guard actually catch drift? Fixture repositories with one version
+      # deliberately stale; every case must be caught.
+      - run: node scripts/tests/check-versions.test.mjs
+      # The skill-authoring rules (CONTRIBUTING.md › Authoring rules) catch each break and pass a good skill
+      - run: node scripts/tests/authoring-rules.test.mjs
+      # The dod skill's two scripts run their own suites. These are the remaining two commands of
+      # wbs-view's D29, so this job now runs all four of them and "how would you know it is broken"
+      # has an automatic answer rather than a manual one (wbs-view A16, probe 12.3). Both are
+      # dependency-free and need no install step. The checkers under scripts/checks/ are deliberately
+      # NOT here: page-check.mjs needs an npm install and a browser, they are lab tooling the public
+      # release never copies, and they are run at close instead.
+      - run: node skills/dod/scripts/dod-wbs.mjs --selftest
+      - run: node skills/dod/scripts/dod-index.mjs --selftest
+      # pm-views: the page renderer and the effort helper ship with the skill, and are as dependency-free
+      - run: node skills/dod/scripts/dod-pages.mjs --selftest
+      - run: node skills/dod/scripts/dod-effort.mjs --selftest

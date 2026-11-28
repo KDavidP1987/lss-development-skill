@@ -20,7 +20,15 @@ Every figure is a named proxy printed with its coverage, and nothing is offered 
 ## Install
 
 Needs **Node 20 or newer** and **git** on the PATH; `gh` only for the optional `--ci`. Works on Windows, macOS
-and Linux. Copy the `lss-development` folder to your agent's skills folder:
+and Linux.
+
+In Claude Code, install it as a plugin in one line:
+
+```
+/plugin install lss-development@lss-development-skill --marketplace KDavidP1987/lss-development-skill
+```
+
+Or copy the `lss-development` folder to your agent's skills folder:
 
 - **Claude Code**: `~/.claude/skills/lss-development/`.
 - **Claude Desktop**: Settings › Capabilities › Skills › upload a zip of this folder.

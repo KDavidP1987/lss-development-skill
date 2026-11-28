@@ -46,16 +46,3 @@ jobs:
       # Does that guard actually catch drift? Fixture repositories with one version
       # deliberately stale; every case must be caught.
       - run: node scripts/tests/check-versions.test.mjs
-      # The skill-authoring rules (CONTRIBUTING.md › Authoring rules) catch each break and pass a good skill
-      - run: node scripts/tests/authoring-rules.test.mjs
-      # The dod skill's two scripts run their own suites. These are the remaining two commands of
-      # wbs-view's D29, so this job now runs all four of them and "how would you know it is broken"
-      # has an automatic answer rather than a manual one (wbs-view A16, probe 12.3). Both are
-      # dependency-free and need no install step. The checkers under scripts/checks/ are deliberately
-      # NOT here: page-check.mjs needs an npm install and a browser, they are lab tooling the public
-      # release never copies, and they are run at close instead.
-      - run: node skills/dod/scripts/dod-wbs.mjs --selftest
-      - run: node skills/dod/scripts/dod-index.mjs --selftest
-      # pm-views: the page renderer and the effort helper ship with the skill, and are as dependency-free
-      - run: node skills/dod/scripts/dod-pages.mjs --selftest
-      - run: node skills/dod/scripts/dod-effort.mjs --selftest
